@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Investor Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        
+        body {
+            background-color: #fafafa;
+            color: #111;
+        }
+        
+        .curved-card {
+            border-radius: 24px;
+            background: white;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.04);
+            border: 1px solid rgba(0, 0, 0, 0.06);
+        }
+        
+        .curved-input {
+            border-radius: 16px;
+            border: 2px solid #e5e5e5;
+            transition: all 0.3s ease;
+        }
+        
+        .curved-input:focus {
+            border-color: #111;
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(0, 0, 0, 0.05);
+        }
+        
+        .curved-btn {
+            border-radius: 16px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .curved-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+        }
+        
+        .curved-btn:active {
+            transform: translateY(0);
+        }
+        
+        .status-badge {
+            border-radius: 20px;
+            padding: 6px 14px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+        }
+        
+        .modal-overlay {
+            backdrop-filter: blur(8px);
+            background: rgba(0, 0, 0, 0.4);
+        }
+        
+        .custom-confirm {
+            border-radius: 28px;
+            background: white;
+            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.2);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #111 0%, #444 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .animate-fade-in {
+            animation: fadeIn 0.4s ease-out;
+        }
+        
+        .animate-slide-up {
+            animation: slideUp 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .token-field {
+            font-family: 'Courier New', monospace;
+            letter-spacing: 0.05em;
+        }
+        
+        .hover-lift {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .hover-lift:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
+        }
+        
+        @media (max-width: 640px) {
+            .curved-card {
+                border-radius: 20px;
+            }
+            .custom-confirm {
+                border-radius: 24px;
+                margin: 16px;
+            }
+        }
+        
+        .toast-container {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            pointer-events: none;
+        }
+        
+        .toast {
+            border-radius: 16px;
+            background: #111;
+            color: white;
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            transform: translateX(100%);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            pointer-events: auto;
+            min-width: 280px;
+            max-width: 400px;
+        }
+        
+        .toast.show {
+            transform: translateX(0);
+            opacity: 1;
+        }
+        
+        .toast.success {
+            background: #111;
+        }
+        
+        .toast.error {
+            background: #dc2626;
+        }
+        
+        .toast.info {
+            background: #2563eb;
+        }
+        
+        .loading-spinner {
+            border: 3px solid rgba(0, 0, 0, 0.1);
+            border-top-color: #111;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 0.8s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .details-grid {
+            display: grid;
+            gap: 16px;
+        }
+        
+        @media (max-width: 480px) {
+            .details-grid {
+                gap: 12px;
+            }
+            
+            .token-display {
+                font-size: 0.7rem;
+                word-break: break-all;
+            }
+        }
+        
+        .copy-btn {
+            position: relative;
+            transition: all 0.2s ease;
+        }
+        
+        .copy-btn:active {
+            transform: scale(0.95);
+        }
+        
+        .copy-btn.copied {
+            color: #22c55e !important;
+        }
+
+        /* Access Log Styles */
+        .log-entry {
+            border-left: 3px solid #1e5c3a;
+            padding-left: 16px;
+            margin-bottom: 12px;
+        }
+        
+        .log-entry:last-child {
+            margin-bottom: 0;
+        }
+
+        .device-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: #f3f4f6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6b7280;
+        }
+
+        .logs-container {
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 8px;
+        }
+
+        .logs-container::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .logs-container::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 3px;
+        }
+
+        .logs-container::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 3px;
+        }
+
+        .tab-btn {
+            padding: 8px 16px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active {
+            background: #111;
+            color: white;
+        }
+
+        .tab-btn:not(.active) {
+            background: #f3f4f6;
+            color: #6b7280;
+        }
+
+        .tab-btn:not(.active):hover {
+            background: #e5e7eb;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-neutral-50">
+
+    <!-- Login Screen -->
+    <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4 animate-fade-in">
+        <div class="curved-card w-full max-w-md p-8 md:p-12">
+            <div class="text-center mb-10">
+                <img src="https://res.cloudinary.com/dpymwa41m/image/upload/v1771358511/company-logos/v8bob4kokxgesbtv6ehv.jpg" 
+                     alt="Company Logo" 
+                     class="w-20 h-20 mx-auto mb-6 rounded-2xl object-cover shadow-lg">
+                <h1 class="text-3xl font-bold mb-2 gradient-text">Investor Portal</h1>
+                <p class="text-neutral-500 text-sm">Admin access required</p>
+            </div>
+            
+            <form id="loginForm" class="space-y-6">
+                <div>
+                    <label class="block text-sm font-medium mb-2 text-neutral-700">Email Address</label>
+                    <input type="email" id="loginEmail" required
+                           class="curved-input w-full px-5 py-4 text-base"
+                           placeholder="Enter admin email">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium mb-2 text-neutral-700">Password</label>
+                    <div class="relative">
+                        <input type="password" id="loginPassword" required
+                               class="curved-input w-full px-5 py-4 text-base pr-12"
+                               placeholder="Enter admin password">
+                        <button type="button" id="togglePassword" class="absolute right-4 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-600">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <button type="submit" id="loginBtn"
+                        class="curved-btn w-full bg-black text-white py-4 font-semibold text-lg flex items-center justify-center gap-2">
+                    <span>Access Dashboard</span>
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+            </form>
+            
+            <div id="loginError" class="mt-4 p-4 rounded-2xl bg-red-50 text-red-600 text-sm hidden text-center"></div>
+        </div>
+    </div>
+
+    <!-- Dashboard Screen -->
+    <div id="dashboardScreen" class="hidden min-h-screen">
+        <!-- Header -->
+        <header class="bg-white border-b border-neutral-200 sticky top-0 z-40">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-4">
+                        <img src="https://res.cloudinary.com/dpymwa41m/image/upload/v1771358511/company-logos/v8bob4kokxgesbtv6ehv.jpg" 
+                             alt="Logo" class="w-12 h-12 rounded-xl object-cover shadow-sm">
+                        <div>
+                            <h1 class="text-xl font-bold text-black">Investor Management</h1>
+                            <p class="text-xs text-neutral-500">Admin Dashboard</p>
+                        </div>
+                    </div>
+                    <button id="logoutBtn" class="curved-btn px-6 py-3 bg-neutral-100 hover:bg-neutral-200 text-black font-medium flex items-center gap-2">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span class="hidden sm:inline">Logout</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <!-- Stats Overview -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+                <div class="curved-card p-6 hover-lift">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-neutral-500 text-sm font-medium">Total Investors</span>
+                        <div class="w-10 h-10 rounded-full bg-black flex items-center justify-center">
+                            <i class="fas fa-users text-white text-sm"></i>
+                        </div>
+                    </div>
+                    <p class="text-3xl font-bold" id="totalInvestors">0</p>
+                </div>
+                
+                <div class="curved-card p-6 hover-lift">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-neutral-500 text-sm font-medium">Active Tokens</span>
+                        <div class="w-10 h-10 rounded-full bg-green-500 flex items-center justify-center">
+                            <i class="fas fa-check-circle text-white text-sm"></i>
+                        </div>
+                    </div>
+                    <p class="text-3xl font-bold text-green-600" id="activeTokens">0</p>
+                </div>
+                
+                <div class="curved-card p-6 hover-lift">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-neutral-500 text-sm font-medium">Expired Tokens</span>
+                        <div class="w-10 h-10 rounded-full bg-red-500 flex items-center justify-center">
+                            <i class="fas fa-clock text-white text-sm"></i>
+                        </div>
+                    </div>
+                    <p class="text-3xl font-bold text-red-600" id="expiredTokens">0</p>
+                </div>
+            </div>
+
+            <!-- Action Bar -->
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+                <h2 class="text-2xl font-bold">Investor Accounts</h2>
+                <button id="createInvestorBtn" class="curved-btn bg-black text-white px-6 py-3 font-semibold flex items-center gap-2 w-full sm:w-auto justify-center">
+                    <i class="fas fa-plus"></i>
+                    Create Investor
+                </button>
+            </div>
+
+            <!-- Investors List -->
+            <div id="investorsList" class="space-y-4">
+                <!-- Investor cards will be inserted here -->
+            </div>
+            
+            <div id="emptyState" class="curved-card p-12 text-center hidden">
+                <div class="w-20 h-20 mx-auto mb-4 rounded-full bg-neutral-100 flex items-center justify-center">
+                    <i class="fas fa-folder-open text-3xl text-neutral-400"></i>
+                </div>
+                <h3 class="text-lg font-semibold text-neutral-600 mb-2">No investors yet</h3>
+                <p class="text-neutral-500 text-sm">Create your first investor account to get started</p>
+            </div>
+        </main>
+    </div>
+
+    <!-- Create Investor Modal -->
+    <div id="createModal" class="fixed inset-0 z-50 hidden">
+        <div class="modal-overlay absolute inset-0" id="createModalOverlay"></div>
+        <div class="absolute inset-0 flex items-center justify-center p-4 pointer-events-none">
+            <div class="custom-confirm w-full max-w-lg p-6 md:p-8 pointer-events-auto animate-slide-up">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-2xl font-bold">Create Investor Account</h3>
+                    <button id="closeCreateModal" class="w-10 h-10 rounded-full bg-neutral-100 hover:bg-neutral-200 flex items-center justify-center transition-colors">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                
+                <form id="createInvestorForm" class="space-y-5">
+                    <div>
+                        <label class="block text-sm font-medium mb-2 text-neutral-700">Investor Name</label>
+                        <input type="text" id="investorName" required
+                               class="curved-input w-full px-5 py-4 text-base"
+                               placeholder="Enter full name">
+                    </div>
+                    
+                    <div class="p-4 rounded-2xl bg-neutral-50 border border-neutral-200">
+                        <p class="text-sm font-medium text-neutral-600 mb-3">Generated Credentials</p>
+                        <div class="space-y-3">
+                            <div class="flex justify-between items-center">
+                                <span class="text-xs text-neutral-500 uppercase tracking-wider">Email</span>
+                                <span id="previewEmail" class="text-sm font-medium text-neutral-400">Auto-generated</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-xs text-neutral-500 uppercase tracking-wider">Password</span>
+                                <span id="previewPassword" class="text-sm font-medium text-neutral-400">Auto-generated</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-xs text-neutral-500 uppercase tracking-wider">Token</span>
+                                <span id="previewToken" class="text-sm font-medium text-neutral-400">Auto-generated</span>
+                            </div>
+                        </div>
+                        <div class="mt-3 p-2 rounded-lg bg-blue-50 border border-blue-100">
+                            <p class="text-xs text-blue-700">
+                                <i class="fas fa-info-circle mr-1"></i>
+                                Firebase Auth account will be created first, then stored in database
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex gap-3 pt-2">
+                        <button type="button" id="cancelCreate" class="curved-btn flex-1 py-4 bg-neutral-100 hover:bg-neutral-200 font-semibold">
+                            Cancel
+                        </button>
+                        <button type="submit" id="confirmCreate" class="curved-btn flex-1 py-4 bg-black text-white font-semibold flex items-center justify-center gap-2">
+                            <span>Create Account</span>
+                            <div id="createSpinner" class="loading-spinner hidden"></div>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Confirm Modal -->
+    <div id="confirmModal" class="fixed inset-0 z-50 hidden">
+        <div class="modal-overlay absolute inset-0" id="confirmModalOverlay"></div>
+        <div class="absolute inset-0 flex items-center justify-center p-4 pointer-events-none">
+            <div class="custom-confirm w-full max-w-md p-6 pointer-events-auto animate-slide-up">
+                <div class="text-center mb-6">
+                    <div id="confirmIcon" class="w-16 h-16 mx-auto mb-4 rounded-full bg-neutral-100 flex items-center justify-center">
+                        <i class="fas fa-question text-2xl text-neutral-600"></i>
+                    </div>
+                    <h3 id="confirmTitle" class="text-xl font-bold mb-2">Confirm Action</h3>
+                    <p id="confirmMessage" class="text-neutral-600 text-sm">Are you sure you want to proceed?</p>
+                </div>
+                
+                <div class="flex gap-3">
+                    <button id="confirmCancel" class="curved-btn flex-1 py-3 bg-neutral-100 hover:bg-neutral-200 font-semibold">
+                        Cancel
+                    </button>
+                    <button id="confirmAction" class="curved-btn flex-1 py-4 bg-black text-white font-semibold">
+                        Confirm
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- View Details Modal with Tabs -->
+    <div id="detailsModal" class="fixed inset-0 z-50 hidden">
+        <div class="modal-overlay absolute inset-0" id="detailsModalOverlay"></div>
+        <div class="absolute inset-0 flex items-center justify-center p-4 pointer-events-none overflow-y-auto">
+            <div class="custom-confirm w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 md:p-8 pointer-events-auto animate-slide-up my-auto">
+                <div class="flex justify-between items-center mb-6 sticky top-0 bg-white z-10 pb-2">
+                    <h3 class="text-2xl font-bold">Investor Details</h3>
+                    <button id="closeDetailsModal" class="w-10 h-10 rounded-full bg-neutral-100 hover:bg-neutral-200 flex items-center justify-center transition-colors flex-shrink-0">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                
+                <!-- Tabs -->
+                <div class="flex gap-2 mb-6">
+                    <button class="tab-btn active" onclick="switchTab('details')" id="tabDetails">Details</button>
+                    <button class="tab-btn" onclick="switchTab('logs')" id="tabLogs">Access Logs</button>
+                </div>
+                
+                <!-- Details Tab Content -->
+                <div id="detailsContent" class="space-y-4">
+                    <!-- Content injected dynamically -->
+                </div>
+                
+                <!-- Logs Tab Content -->
+                <div id="logsContent" class="hidden">
+                    <div class="logs-container space-y-3" id="logsList">
+                        <!-- Logs injected dynamically -->
+                    </div>
+                    <div id="noLogs" class="hidden text-center py-8 text-neutral-500">
+                        <i class="fas fa-history text-3xl mb-2"></i>
+                        <p>No access logs yet</p>
+                    </div>
+                </div>
+                
+                <div class="mt-6 pt-6 border-t border-neutral-200 sticky bottom-0 bg-white">
+                    <button id="closeDetailsBtn" class="curved-btn w-full py-3 bg-neutral-100 hover:bg-neutral-200 font-semibold">
+                        Close
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container for Notifications -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Firebase Scripts -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-app.js";
+        import { 
+            getAuth, 
+            signInWithEmailAndPassword, 
+            signOut, 
+            onAuthStateChanged,
+            createUserWithEmailAndPassword,
+            deleteUser
+        } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-auth.js";
+        import { 
+            getFirestore, 
+            collection, 
+            addDoc, 
+            getDocs, 
+            doc, 
+            updateDoc, 
+            deleteDoc, 
+            query, 
+            orderBy, 
+            serverTimestamp, 
+            Timestamp,
+            where,
+            getDoc
+        } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBsZIs_cxXf5wliHgH7fE58VgUluWgiFx8",
+            authDomain: "investor-sim.firebaseapp.com",
+            projectId: "investor-sim",
+            storageBucket: "investor-sim.firebasestorage.app",
+            messagingSenderId: "791126532039",
+            appId: "1:791126532039:web:e6a099d2c9ad18a7a9c3e2",
+            measurementId: "G-8XTW1M6YH5"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // Constants
+        const ADMIN_UID = "1pVABo3a9sacULE6CfGUcy6sPPp2";
+        const TOKEN_EXPIRY_DAYS = 3;
+
+        // State
+        let currentInvestors = [];
+        let pendingAction = null;
+        let toastIdCounter = 0;
+        let currentViewingInvestorId = null;
+
+        // DOM Elements
+        const loginScreen = document.getElementById('loginScreen');
+        const dashboardScreen = document.getElementById('dashboardScreen');
+        const loginForm = document.getElementById('loginForm');
+        const loginError = document.getElementById('loginError');
+        const togglePassword = document.getElementById('togglePassword');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const createInvestorBtn = document.getElementById('createInvestorBtn');
+        const createModal = document.getElementById('createModal');
+        const createInvestorForm = document.getElementById('createInvestorForm');
+        const confirmModal = document.getElementById('confirmModal');
+        const detailsModal = document.getElementById('detailsModal');
+        const investorsList = document.getElementById('investorsList');
+        const emptyState = document.getElementById('emptyState');
+        const toastContainer = document.getElementById('toastContainer');
+
+        // ============ TOKEN ENCODING/DECODING SYSTEM ============
+        
+        function generateEncodedToken(email, password) {
+            const encodedEmail = btoa(email);
+            const encodedPassword = btoa(password);
+            
+            const array = new Uint8Array(16);
+            window.crypto.getRandomValues(array);
+            const randomSuffix = Array.from(array, byte => byte.toString(16).padStart(2, '0')).join('');
+            
+            return `Imfuyo-${encodedEmail}:${encodedPassword}:${randomSuffix}`;
+        }
+
+        function decodeToken(token) {
+            try {
+                if (!token || !token.startsWith('Imfuyo-')) {
+                    return { success: false, error: 'Invalid token format' };
+                }
+                
+                const payload = token.substring(7);
+                const parts = payload.split(':');
+                
+                if (parts.length < 2) {
+                    return { success: false, error: 'Invalid token structure' };
+                }
+                
+                const email = atob(parts[0]);
+                const password = atob(parts[1]);
+                
+                return {
+                    success: true,
+                    email: email,
+                    password: password,
+                    randomSuffix: parts[2] || null
+                };
+            } catch (error) {
+                return { success: false, error: 'Failed to decode: ' + error.message };
+            }
+        }
+
+        // ============ UTILITY FUNCTIONS ============
+
+        function generateSecurePassword(length = 16) {
+            const chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*";
+            const limit = 256 - (256 % chars.length);
+            let password = "";
+            
+            for (let i = 0; i < length; i++) {
+                let randval;
+                do {
+                    randval = window.crypto.getRandomValues(new Uint8Array(1))[0];
+                } while (randval >= limit);
+                password += chars[randval % chars.length];
+            }
+            return password;
+        }
+
+        function generateEmail(name) {
+            const cleanName = name.toLowerCase().replace(/[^a-z0-9]/g, '');
+            const random = Math.floor(Math.random() * 10000).toString().padStart(4, '0');
+            return `${cleanName}.${random}@investor.portal`;
+        }
+
+        function formatDate(timestamp) {
+            if (!timestamp) return 'N/A';
+            const date = timestamp.toDate ? timestamp.toDate() : new Date(timestamp);
+            return date.toLocaleDateString('en-US', { 
+                year: 'numeric', 
+                month: 'short', 
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function formatDateTime(timestamp) {
+            if (!timestamp) return 'N/A';
+            const date = timestamp.toDate ? timestamp.toDate() : new Date(timestamp);
+            return date.toLocaleString('en-US', { 
+                year: 'numeric', 
+                month: 'short', 
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+        }
+
+        function isTokenExpired(createdAt) {
+            if (!createdAt) return false;
+            const created = createdAt.toDate ? createdAt.toDate() : new Date(createdAt);
+            const expiry = new Date(created.getTime() + (TOKEN_EXPIRY_DAYS * 24 * 60 * 60 * 1000));
+            return new Date() > expiry;
+        }
+
+        function getTokenStatus(createdAt, isActive) {
+            if (!isActive) return { label: 'Deactivated', class: 'bg-neutral-100 text-neutral-600' };
+            if (isTokenExpired(createdAt)) return { label: 'Expired', class: 'bg-red-100 text-red-600' };
+            return { label: 'Active', class: 'bg-green-100 text-green-600' };
+        }
+
+        function showToast(message, type = 'success', duration = 3000) {
+            const id = `toast-${++toastIdCounter}`;
+            const toast = document.createElement('div');
+            toast.id = id;
+            toast.className = `toast ${type}`;
+            
+            const icon = type === 'success' ? 'fa-check-circle' : 
+                        type === 'error' ? 'fa-exclamation-circle' : 
+                        type === 'info' ? 'fa-info-circle' : 'fa-copy';
+            
+            toast.innerHTML = `
+                <i class="fas ${icon} text-lg ${type === 'success' ? 'text-green-400' : type === 'error' ? 'text-red-400' : 'text-blue-400'}"></i>
+                <span class="font-medium text-sm">${message}</span>
+            `;
+            
+            toastContainer.appendChild(toast);
+            
+            requestAnimationFrame(() => {
+                toast.classList.add('show');
+            });
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => {
+                    if (toast.parentNode) toast.remove();
+                }, 400);
+            }, duration);
+        }
+
+        window.copyToClipboard = async function(text, label, buttonElement = null) {
+            try {
+                await navigator.clipboard.writeText(text);
+                showToast(`${label} copied to clipboard`, 'success', 2000);
+                
+                if (buttonElement) {
+                    const originalHTML = buttonElement.innerHTML;
+                    buttonElement.classList.add('copied');
+                    buttonElement.innerHTML = '<i class="fas fa-check"></i>';
+                    
+                    setTimeout(() => {
+                        buttonElement.classList.remove('copied');
+                        buttonElement.innerHTML = originalHTML;
+                    }, 2000);
+                }
+            } catch (err) {
+                showToast('Failed to copy', 'error');
+            }
+        };
+
+        function showConfirm(title, message, icon, onConfirm, confirmText = 'Confirm', danger = false) {
+            document.getElementById('confirmTitle').textContent = title;
+            document.getElementById('confirmMessage').textContent = message;
+            document.getElementById('confirmIcon').innerHTML = `<i class="fas ${icon} text-2xl ${danger ? 'text-red-500' : 'text-neutral-600'}"></i>`;
+            
+            const actionBtn = document.getElementById('confirmAction');
+            actionBtn.textContent = confirmText;
+            actionBtn.className = `curved-btn flex-1 py-4 font-semibold ${danger ? 'bg-red-500 hover:bg-red-600 text-white' : 'bg-black text-white'}`;
+            
+            pendingAction = onConfirm;
+            confirmModal.classList.remove('hidden');
+        }
+
+        // ============ AUTHENTICATION ============
+
+        onAuthStateChanged(auth, (user) => {
+            if (user && user.uid === ADMIN_UID) {
+                loginScreen.classList.add('hidden');
+                dashboardScreen.classList.remove('hidden');
+                loadInvestors();
+            } else {
+                if (user) signOut(auth);
+                loginScreen.classList.remove('hidden');
+                dashboardScreen.classList.add('hidden');
+            }
+        });
+
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            const btn = document.getElementById('loginBtn');
+            
+            btn.disabled = true;
+            btn.innerHTML = '<div class="loading-spinner"></div>';
+            
+            try {
+                const userCredential = await signInWithEmailAndPassword(auth, email, password);
+                if (userCredential.user.uid !== ADMIN_UID) {
+                    await signOut(auth);
+                    throw new Error('Unauthorized access');
+                }
+                showToast('Welcome back, Admin');
+            } catch (error) {
+                loginError.textContent = error.message === 'Unauthorized access' ? 
+                    'Access denied. Invalid credentials.' : 
+                    'Invalid email or password';
+                loginError.classList.remove('hidden');
+                btn.disabled = false;
+                btn.innerHTML = '<span>Access Dashboard</span><i class="fas fa-arrow-right"></i>';
+            }
+        });
+
+        togglePassword.addEventListener('click', () => {
+            const input = document.getElementById('loginPassword');
+            const icon = togglePassword.querySelector('i');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'fas fa-eye-slash';
+            } else {
+                input.type = 'password';
+                icon.className = 'fas fa-eye';
+            }
+        });
+
+        logoutBtn.addEventListener('click', async () => {
+            const originalContent = logoutBtn.innerHTML;
+            logoutBtn.disabled = true;
+            logoutBtn.innerHTML = '<div class="loading-spinner" style="width: 16px; height: 16px; border-width: 2px;"></div><span class="hidden sm:inline">Logging out...</span>';
+            
+            try {
+                await signOut(auth);
+                showToast('Logged out successfully');
+                
+                const loginBtn = document.getElementById('loginBtn');
+                loginBtn.disabled = false;
+                loginBtn.innerHTML = '<span>Access Dashboard</span><i class="fas fa-arrow-right"></i>';
+                loginError.classList.add('hidden');
+                loginForm.reset();
+            } catch (error) {
+                console.error('Logout error:', error);
+                showToast('Error logging out', 'error');
+                logoutBtn.disabled = false;
+                logoutBtn.innerHTML = originalContent;
+            }
+        });
+
+        // ============ INVESTOR MANAGEMENT ============
+
+        async function loadInvestors() {
+            try {
+                const q = query(collection(db, "investors"), orderBy("createdAt", "desc"));
+                const snapshot = await getDocs(q);
+                currentInvestors = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                renderInvestors();
+                updateStats();
+            } catch (error) {
+                showToast('Error loading investors', 'error');
+            }
+        }
+
+        function updateStats() {
+            const total = currentInvestors.length;
+            const active = currentInvestors.filter(inv => {
+                return inv.isActive !== false && !isTokenExpired(inv.createdAt);
+            }).length;
+            const expired = currentInvestors.filter(inv => {
+                return inv.isActive !== false && isTokenExpired(inv.createdAt);
+            }).length;
+            
+            document.getElementById('totalInvestors').textContent = total;
+            document.getElementById('activeTokens').textContent = active;
+            document.getElementById('expiredTokens').textContent = expired;
+        }
+
+        function renderInvestors() {
+            if (currentInvestors.length === 0) {
+                investorsList.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            
+            emptyState.classList.add('hidden');
+            investorsList.innerHTML = currentInvestors.map(investor => {
+                const status = getTokenStatus(investor.createdAt, investor.isActive);
+                const isExpired = isTokenExpired(investor.createdAt) && investor.isActive !== false;
+                
+                return `
+                    <div class="curved-card p-6 hover-lift animate-fade-in">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center gap-3 mb-2 flex-wrap">
+                                    <h3 class="text-lg font-bold text-black truncate">${investor.name}</h3>
+                                    <span class="status-badge ${status.class}">${status.label}</span>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-4 text-sm text-neutral-600">
+                                    <span class="flex items-center gap-2 min-w-0">
+                                        <i class="fas fa-envelope text-neutral-400 flex-shrink-0"></i>
+                                        <span class="truncate">${investor.email}</span>
+                                    </span>
+                                    <span class="flex items-center gap-2 flex-shrink-0">
+                                        <i class="fas fa-clock text-neutral-400"></i>
+                                        ${formatDate(investor.createdAt)}
+                                    </span>
+                                    ${investor.accessCount ? `
+                                        <span class="flex items-center gap-2 flex-shrink-0">
+                                            <i class="fas fa-sign-in-alt text-neutral-400"></i>
+                                            ${investor.accessCount} access${investor.accessCount !== 1 ? 'es' : ''}
+                                        </span>
+                                    ` : ''}
+                                </div>
+                            </div>
+                            
+                            <div class="flex flex-wrap gap-2">
+                                <button onclick="viewDetails('${investor.id}')" 
+                                        class="curved-btn px-4 py-2 bg-neutral-100 hover:bg-neutral-200 text-sm font-medium flex items-center gap-2">
+                                    <i class="fas fa-eye"></i>
+                                    <span class="hidden sm:inline">View</span>
+                                </button>
+                                
+                                ${isExpired ? `
+                                    <button onclick="reactivateToken('${investor.id}')" 
+                                            class="curved-btn px-4 py-2 bg-green-500 hover:bg-green-600 text-white text-sm font-medium flex items-center gap-2">
+                                        <i class="fas fa-sync-alt"></i>
+                                        <span class="hidden sm:inline">Reactivate</span>
+                                    </button>
+                                ` : ''}
+                                
+                                ${investor.isActive === false ? `
+                                    <button onclick="reactivateToken('${investor.id}')" 
+                                            class="curved-btn px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white text-sm font-medium flex items-center gap-2">
+                                        <i class="fas fa-power-off"></i>
+                                        <span class="hidden sm:inline">Activate</span>
+                                    </button>
+                                ` : `
+                                    <button onclick="deactivateToken('${investor.id}')" 
+                                            class="curved-btn px-4 py-2 bg-neutral-200 hover:bg-neutral-300 text-neutral-700 text-sm font-medium flex items-center gap-2">
+                                        <i class="fas fa-pause"></i>
+                                        <span class="hidden sm:inline">Deactivate</span>
+                                    </button>
+                                `}
+                                
+                                <button onclick="deleteInvestor('${investor.id}')" 
+                                        class="curved-btn px-4 py-2 bg-red-50 hover:bg-red-100 text-red-600 text-sm font-medium flex items-center gap-2">
+                                    <i class="fas fa-trash"></i>
+                                    <span class="hidden sm:inline">Delete</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ============ CREATE INVESTOR ============
+
+        createInvestorBtn.addEventListener('click', () => {
+            createModal.classList.remove('hidden');
+            document.getElementById('investorName').focus();
+        });
+
+        document.getElementById('closeCreateModal').addEventListener('click', () => {
+            createModal.classList.add('hidden');
+            createInvestorForm.reset();
+        });
+
+        document.getElementById('cancelCreate').addEventListener('click', () => {
+            createModal.classList.add('hidden');
+            createInvestorForm.reset();
+        });
+
+        document.getElementById('createModalOverlay').addEventListener('click', () => {
+            createModal.classList.add('hidden');
+            createInvestorForm.reset();
+        });
+
+        document.getElementById('investorName').addEventListener('input', (e) => {
+            const name = e.target.value;
+            if (name.length > 2) {
+                const email = generateEmail(name);
+                const password = generateSecurePassword();
+                const token = generateEncodedToken(email, password);
+                
+                document.getElementById('previewEmail').textContent = email;
+                document.getElementById('previewPassword').textContent = '••••••••••••••••';
+                document.getElementById('previewToken').textContent = token.substring(0, 20) + '...';
+            }
+        });
+
+        createInvestorForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('investorName').value;
+            const btn = document.getElementById('confirmCreate');
+            const spinner = document.getElementById('createSpinner');
+            
+            btn.disabled = true;
+            spinner.classList.remove('hidden');
+            
+            try {
+                const email = generateEmail(name);
+                const password = generateSecurePassword();
+                const token = generateEncodedToken(email, password);
+                
+                // Store admin credentials before creating investor
+                const adminEmail = document.getElementById('loginEmail').value;
+                
+                // Create the investor Firebase Auth account
+                const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+                const investorUid = userCredential.user.uid;
+                
+                // Sign back in as admin
+                await signInWithEmailAndPassword(auth, adminEmail, document.getElementById('loginPassword').value);
+                
+                // Store investor in Firestore
+                await addDoc(collection(db, "investors"), {
+                    name,
+                    email,
+                    password,
+                    token,
+                    uid: investorUid,
+                    createdAt: serverTimestamp(),
+                    isActive: true,
+                    createdBy: ADMIN_UID,
+                    accessCount: 0
+                });
+                
+                showToast('Investor account created successfully');
+                createModal.classList.add('hidden');
+                createInvestorForm.reset();
+                document.getElementById('previewEmail').textContent = 'Auto-generated';
+                document.getElementById('previewPassword').textContent = 'Auto-generated';
+                document.getElementById('previewToken').textContent = 'Auto-generated';
+                loadInvestors();
+            } catch (error) {
+                console.error('Creation error:', error);
+                if (error.code === 'auth/email-already-in-use') {
+                    showToast('Email already exists. Please try again.', 'error');
+                } else {
+                    showToast('Error creating investor: ' + error.message, 'error');
+                }
+            } finally {
+                btn.disabled = false;
+                spinner.classList.add('hidden');
+            }
+        });
+
+        // ============ VIEW DETAILS WITH ACCESS LOGS ============
+
+        window.switchTab = function(tabName) {
+            document.getElementById('tabDetails').classList.toggle('active', tabName === 'details');
+            document.getElementById('tabLogs').classList.toggle('active', tabName === 'logs');
+            
+            document.getElementById('detailsContent').classList.toggle('hidden', tabName !== 'details');
+            document.getElementById('logsContent').classList.toggle('hidden', tabName !== 'logs');
+            
+            if (tabName === 'logs' && currentViewingInvestorId) {
+                loadAccessLogs(currentViewingInvestorId);
+            }
+        };
+
+        async function loadAccessLogs(investorId) {
+            const logsList = document.getElementById('logsList');
+            const noLogs = document.getElementById('noLogs');
+            
+            logsList.innerHTML = '<div class="text-center py-4"><div class="loading-spinner mx-auto"></div></div>';
+            
+            try {
+                const q = query(
+                    collection(db, "investors", investorId, "accessLogs"),
+                    orderBy("accessedAt", "desc")
+                );
+                const snapshot = await getDocs(q);
+                
+                if (snapshot.empty) {
+                    logsList.innerHTML = '';
+                    noLogs.classList.remove('hidden');
+                    return;
+                }
+                
+                noLogs.classList.add('hidden');
+                logsList.innerHTML = snapshot.docs.map(doc => {
+                    const log = doc.data();
+                    const device = log.device || {};
+                    
+                    let deviceIcon = 'fa-desktop';
+                    if (device.os === 'iOS' || device.os === 'Android') deviceIcon = 'fa-mobile-alt';
+                    if (device.browser === 'Safari' && device.os === 'macOS') deviceIcon = 'fa-laptop';
+                    
+                    return `
+                        <div class="log-entry p-4 rounded-xl bg-neutral-50 border border-neutral-200">
+                            <div class="flex items-start gap-3">
+                                <div class="device-icon flex-shrink-0">
+                                    <i class="fas ${deviceIcon}"></i>
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <div class="flex items-center justify-between gap-2 mb-1">
+                                        <span class="font-semibold text-sm text-black">${device.browser || 'Unknown'} on ${device.os || 'Unknown'}</span>
+                                        <span class="text-xs text-neutral-500 whitespace-nowrap">${formatDateTime(log.accessedAt)}</span>
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-2 text-xs text-neutral-600 mb-2">
+                                        <span><i class="fas fa-microchip mr-1"></i>${device.cpuCores || '?'} cores</span>
+                                        <span><i class="fas fa-memory mr-1"></i>${device.deviceMemory || '?'} GB RAM</span>
+                                        <span><i class="fas fa-wifi mr-1"></i>${device.connectionType || 'Unknown'}</span>
+                                        <span><i class="fas fa-globe mr-1"></i>${device.timezone || 'Unknown'}</span>
+                                    </div>
+                                    <div class="text-xs text-neutral-500 break-all">
+                                        <span class="font-medium">Screen:</span> ${device.screenResolution || 'Unknown'} | 
+                                        <span class="font-medium">Lang:</span> ${device.language || 'Unknown'} |
+                                        <span class="font-medium">Online:</span> ${device.online ? 'Yes' : 'No'}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } catch (error) {
+                console.error('Error loading logs:', error);
+                logsList.innerHTML = '<p class="text-red-500 text-center">Error loading access logs</p>';
+            }
+        }
+
+        window.viewDetails = async (id) => {
+            const investor = currentInvestors.find(inv => inv.id === id);
+            if (!investor) return;
+            
+            currentViewingInvestorId = id;
+            
+            const status = getTokenStatus(investor.createdAt, investor.isActive);
+            const expiryDate = investor.createdAt ? 
+                new Date((investor.createdAt.toDate ? investor.createdAt.toDate() : new Date(investor.createdAt)).getTime() + (TOKEN_EXPIRY_DAYS * 24 * 60 * 60 * 1000)) : 
+                null;
+            
+            const emailCopyId = `copy-email-${id}`;
+            const passCopyId = `copy-pass-${id}`;
+            const tokenCopyId = `copy-token-${id}`;
+            
+            switchTab('details');
+            
+            document.getElementById('detailsContent').innerHTML = `
+                <div class="details-grid">
+                    <div class="p-4 rounded-2xl bg-neutral-50 border border-neutral-200">
+                        <label class="text-xs font-semibold text-neutral-500 uppercase tracking-wider block mb-1">Full Name</label>
+                        <p class="text-lg font-semibold text-black break-words">${investor.name}</p>
+                    </div>
+                    
+                    <div class="p-4 rounded-2xl bg-neutral-50 border border-neutral-200">
+                        <label class="text-xs font-semibold text-neutral-500 uppercase tracking-wider block mb-1">Firebase UID</label>
+                        <p class="text-sm font-mono text-neutral-700 break-all">${investor.uid || 'Not assigned'}</p>
+                    </div>
+                    
+                    <div class="p-4 rounded-2xl bg-neutral-50 border border-neutral-200">
+                        <label class="text-xs font-semibold text-neutral-500 uppercase tracking-wider block mb-2">Login Email</label>
+                        <div class="flex items-center justify-between gap-3">
+                            <p class="text-base font-medium text-black token-field break-all flex-1 min-w-0">${investor.email}</p>
+                            <button id="${emailCopyId}" 
+                                    class="copy-btn w-10 h-10 rounded-full bg-white border border-neutral-200 flex items-center justify-center text-neutral-400 hover:text-black hover:border-neutral-400 transition-all flex-shrink-0"
+                                    onclick="copyToClipboard('${investor.email}', 'Email', document.getElementById('${emailCopyId}'))">
+                                <i class="fas fa-copy"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="p-4 rounded-2xl bg-neutral-50 border border-neutral-200">
+                        <label class="text-xs font-semibold text-neutral-500 uppercase tracking-wider block mb-2">Password</label>
+                        <div class="flex items-center justify-between gap-3">
+                            <p class="text-base font-medium text-black token-field flex-1 min-w-0">••••••••••••••••</p>
+                            <button id="${passCopyId}" 
+                                    class="copy-btn w-10 h-10 rounded-full bg-white border border-neutral-200 flex items-center justify-center text-neutral-400 hover:text-black hover:border-neutral-400 transition-all flex-shrink-0"
+                                    onclick="copyToClipboard('${investor.password}', 'Password', document.getElementById('${passCopyId}'))">
+                                <i class="fas fa-copy"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="p-4 rounded-2xl bg-neutral-50 border border-neutral-200">
+                        <label class="text-xs font-semibold text-neutral-500 uppercase tracking-wider block mb-2">Access Token</label>
+                        <div class="flex items-start justify-between gap-3">
+                            <p class="text-xs sm:text-sm font-medium text-neutral-600 token-field break-all flex-1 min-w-0 token-display leading-relaxed">${investor.token}</p>
+                            <button id="${tokenCopyId}" 
+                                    class="copy-btn w-10 h-10 rounded-full bg-white border border-neutral-200 flex items-center justify-center text-neutral-400 hover:text-black hover:border-neutral-400 transition-all flex-shrink-0 mt-0.5"
+                                    onclick="copyToClipboard('${investor.token}', 'Token', document.getElementById('${tokenCopyId}'))">
+                                <i class="fas fa-copy"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="p-4 rounded-2xl bg-neutral-50 border border-neutral-200">
+                            <label class="text-xs font-semibold text-neutral-500 uppercase tracking-wider block mb-2">Status</label>
+                            <span class="status-badge ${status.class}">${status.label}</span>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-neutral-50 border border-neutral-200">
+                            <label class="text-xs font-semibold text-neutral-500 uppercase tracking-wider block mb-1">Expires</label>
+                            <p class="text-sm font-medium text-neutral-700">${expiryDate ? expiryDate.toLocaleDateString() : 'N/A'}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="p-4 rounded-2xl bg-neutral-50 border border-neutral-200">
+                            <label class="text-xs font-semibold text-neutral-500 uppercase tracking-wider block mb-1">Created</label>
+                            <p class="text-sm font-medium text-neutral-700 break-words">${formatDate(investor.createdAt)}</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-neutral-50 border border-neutral-200">
+                            <label class="text-xs font-semibold text-neutral-500 uppercase tracking-wider block mb-1">Total Accesses</label>
+                            <p class="text-sm font-medium text-neutral-700">${investor.accessCount || 0}</p>
+                        </div>
+                    </div>
+
+                    ${investor.lastAccessedAt ? `
+                        <div class="p-4 rounded-2xl bg-blue-50 border border-blue-200">
+                            <label class="text-xs font-semibold text-blue-600 uppercase tracking-wider block mb-1">Last Accessed</label>
+                            <p class="text-sm font-medium text-blue-800">${formatDate(investor.lastAccessedAt)}</p>
+                            <p class="text-xs text-blue-600 mt-1">From: ${investor.lastAccessedFrom || 'Unknown device'}</p>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+            
+            detailsModal.classList.remove('hidden');
+        };
+
+        document.getElementById('closeDetailsModal').addEventListener('click', () => {
+            detailsModal.classList.add('hidden');
+            currentViewingInvestorId = null;
+        });
+
+        document.getElementById('closeDetailsBtn').addEventListener('click', () => {
+            detailsModal.classList.add('hidden');
+            currentViewingInvestorId = null;
+        });
+
+        document.getElementById('detailsModalOverlay').addEventListener('click', () => {
+            detailsModal.classList.add('hidden');
+            currentViewingInvestorId = null;
+        });
+
+        // ============ TOKEN ACTIONS ============
+
+        window.reactivateToken = (id) => {
+            const investor = currentInvestors.find(inv => inv.id === id);
+            const adminEmail = document.getElementById('loginEmail').value;
+            const adminPassword = document.getElementById('loginPassword').value;
+
+            showConfirm(
+                'Reactivate Token',
+                `Generate new token for ${investor.name}? This will extend validity for ${TOKEN_EXPIRY_DAYS} days.`,
+                'fa-sync-alt',
+                async () => {
+                    try {
+                        const newEmail = generateEmail(investor.name);
+                        const newPassword = generateSecurePassword();
+                        const newToken = generateEncodedToken(newEmail, newPassword);
+                        
+                        const userCredential = await createUserWithEmailAndPassword(auth, newEmail, newPassword);
+                        const newUid = userCredential.user.uid;
+                        
+                        // Sign back in as admin
+                        await signInWithEmailAndPassword(auth, adminEmail, adminPassword);
+                        
+                        await updateDoc(doc(db, "investors", id), {
+                            email: newEmail,
+                            password: newPassword,
+                            token: newToken,
+                            uid: newUid,
+                            createdAt: serverTimestamp(),
+                            isActive: true
+                        });
+                        showToast('Token reactivated with new credentials');
+                        loadInvestors();
+                    } catch (error) {
+                        showToast('Error reactivating token: ' + error.message, 'error');
+                    }
+                },
+                'Reactivate'
+            );
+        };
+
+        window.deactivateToken = (id) => {
+            const investor = currentInvestors.find(inv => inv.id === id);
+            showConfirm(
+                'Deactivate Token',
+                `Deactivate access for ${investor.name}? They will lose immediate access.`,
+                'fa-pause',
+                async () => {
+                    try {
+                        await updateDoc(doc(db, "investors", id), {
+                            isActive: false
+                        });
+                        showToast('Token deactivated');
+                        loadInvestors();
+                    } catch (error) {
+                        showToast('Error deactivating token', 'error');
+                    }
+                },
+                'Deactivate',
+                true
+            );
+        };
+
+        window.deleteInvestor = (id) => {
+            const investor = currentInvestors.find(inv => inv.id === id);
+            showConfirm(
+                'Delete Investor',
+                `Permanently delete ${investor.name}'s account? This cannot be undone.`,
+                'fa-trash',
+                async () => {
+                    try {
+                        await deleteDoc(doc(db, "investors", id));
+                        showToast('Investor deleted');
+                        loadInvestors();
+                    } catch (error) {
+                        showToast('Error deleting investor', 'error');
+                    }
+                },
+                'Delete',
+                true
+            );
+        };
+
+        // ============ MODAL ACTIONS ============
+
+        document.getElementById('confirmCancel').addEventListener('click', () => {
+            confirmModal.classList.add('hidden');
+            pendingAction = null;
+        });
+
+        document.getElementById('confirmModalOverlay').addEventListener('click', () => {
+            confirmModal.classList.add('hidden');
+            pendingAction = null;
+        });
+
+        document.getElementById('confirmAction').addEventListener('click', () => {
+            if (pendingAction) {
+                pendingAction();
+                pendingAction = null;
+            }
+            confirmModal.classList.add('hidden');
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                createModal.classList.add('hidden');
+                confirmModal.classList.add('hidden');
+                detailsModal.classList.add('hidden');
+                currentViewingInvestorId = null;
+            }
+        });
+    </script>
+</body>
+</html>
